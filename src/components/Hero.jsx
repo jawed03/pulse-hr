@@ -1,6 +1,13 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const Hero = () => {
+    const navigate = useNavigate()
+
+    const handleGetStarted = () => {
+        navigate('/registration')
+    }
+
     return (
         <section className="flex flex-col items-center text-center px-6 py-24 bg-gradient-to-br from-blue-50 to-indigo-50">
 
@@ -17,7 +24,10 @@ const Hero = () => {
                 all in one place.
             </p>
 
-            <button className="mt-8 bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition shadow-md">
+            <button
+                onClick={handleGetStarted}
+                className="mt-8 bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold hover:bg-blue-700 transition shadow-md"
+            >
                 Get Started
             </button>
 

@@ -1,9 +1,9 @@
 // Registration.js
-import React, { useState } from "react";
-import SignUp from "./SignUp";
-import VerifyEmail from "./VerifyEmail";
-import OrganisationDetails from "./OrganisationDetails";
-import Completed from "./Completed";
+import React, { useEffect, useState } from "react";
+import SignUp from "../components/SignUp";
+import VerifyEmail from "../components/VerifyEmail";
+import OrganisationDetails from "../components/OrganisationDetails";
+import Completed from "../components/Completed";
 
 const Registration = () => {
   const [step, setStep] = useState(1);
@@ -18,8 +18,20 @@ const Registration = () => {
   };
 
   const updateData = (data) => {
-    setFormData({ ...formData, ...data });
+    setFormData({
+      ...formData,
+      ...data
+    });
   };
+
+  // useEffect(() => {
+  //     if(step === 4) console.log("This call from registration: " +formData);
+      
+  //   }, [step])
+
+  const handleFinalSubmit = () => {
+    console.log(formData);
+  }
 
   switch (step) {
     case 1:
@@ -32,10 +44,11 @@ const Registration = () => {
           nextStep={nextStep}
           prevStep={prevStep}
           updateData={updateData}
+          handleFinalSubmit={handleFinalSubmit}
         />
       );
     case 4:
-      return <Completed />;
+      return <Completed formData={formData}/>;
     default:
       return null;
   }
