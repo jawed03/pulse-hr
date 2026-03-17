@@ -14,10 +14,6 @@ const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/registration" element={<Registration />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/organisation" element={<OrganisationDetails />} />
-        <Route path="/verifyemail" element={<VerifyEmail />} />
-        <Route path="/completed" element={<Completed />} />
       </Routes>
     </div>
   )
