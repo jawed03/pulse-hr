@@ -1,15 +1,8 @@
-import React, { useEffect } from "react";
 import { CheckCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const Completed = ({formData}) => {
+const Completed = () => {
   const navigate = useNavigate();
-
-  useEffect(() => {
-    console.log(formData);
-    console.log("Final submission");
-    
-  })
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-white px-4">
@@ -25,7 +18,7 @@ const Completed = ({formData}) => {
 
         {/* Heading */}
         <h2 className="text-3xl font-bold text-gray-800 mb-3">
-          Registration Successful 🎉
+          Registration Successful
         </h2>
 
         {/* Description */}

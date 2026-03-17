@@ -1,59 +1,81 @@
 import { useState } from "react";
+import authService from "../services/authService";
 
-const OrganisationDetails = ({ nextStep, prevStep, updateData }) => {
+const OrganisationDetails = ({ nextStep, prevStep, userEmail }) => {
   const [values, setValues] = useState({
-    organisationName: "",
-    organisationEmail: "",
-    organisationCountryCode: "",
-    organisationMobile: "",
-    organisationWebsite: "",
+    name : "",
+    email: "",
+    countryCode: "+91",
+    phone: "",
+    website: "",
   });
 
   const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState('');
 
   const handleChange = (e) => {
-    setValues((prev) => ({ 
-      ...prev, 
-      [e.target.name]: e.target.value 
+    setValues((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value
     }));
 
     setErrors((prev) => ({
       ...prev,
       [e.target.name]: ""
-    }))
+    }));
 
+    // Clear API error when user starts typing
+    if (apiError) setApiError('');
   };
 
   const validate = () => {
     let newErrors = {};
 
-    if (!values.organisationName.trim()){
-      newErrors.organisationName = "Organisation name is required.";
+    if (!values.name.trim()) {
+      newErrors.name = "Organisation name is required.";
     }
-    if (!values.organisationEmail) {
-      newErrors.organisationEmail = "Email is required.";
-    } else if (!/^\S+@\S+\.\S+$/.test(values.organisationEmail)){
-      newErrors.organisationEmail = "Enter a valid email address.";
+    if (!values.email) {
+      newErrors.email = "Email is required.";
+    } else if (!/^\S+@\S+\.\S+$/.test(values.email)) {
+      newErrors.email = "Enter a valid email address.";
     }
-    if (!values.organisationCountryCode){
-      newErrors.organisationCountryCode = "Country code is required.";
+    if (!values.countryCode) {
+      newErrors.countryCode = "Country code is required.";
     }
-    if (!values.organisationMobile) {
-      newErrors.organisationMobile = "Mobile number is required.";
-    } else if (!/^[0-9]{10}$/.test(values.organisationMobile)){
-      newErrors.organisationMobile = "Enter valid 10 digit number.";
+    if (!values.phone) {
+      newErrors.phone = "Mobile number is required.";
+    } else if (!/^[0-9]{10}$/.test(values.phone)) {
+      newErrors.phone = "Enter valid 10 digit number.";
     }
     return newErrors;
   }
 
-  const handleNext = (e) => {
+  const handleNext = async (e) => {
     e.preventDefault();
+    setApiError('');
 
     const validationErrors = validate();
 
-    if(Object.keys(validationErrors).length === 0){
-      updateData(values);
-      nextStep();      
+    if (Object.keys(validationErrors).length === 0) {
+      setIsLoading(true);
+
+      try {
+        const result = await authService.createOrganisation({email: userEmail, values});
+
+        if (result.success) {
+          // Store organisation data for completion step
+          localStorage.setItem('organisation', JSON.stringify(result.data));
+          
+          nextStep();
+        } else {
+          setApiError(result.message);
+        }
+      } catch (error) {
+        setApiError('Network error. Please check your connection and try again.');
+      } finally {
+        setIsLoading(false);
+      }
     } else {
       setErrors(validationErrors);
     }
@@ -61,65 +83,66 @@ const OrganisationDetails = ({ nextStep, prevStep, updateData }) => {
 
   return (
     <div className="w-full max-w-lg p-6 bg-white rounded-lg shadow-xl">
-      <h2 className="text-3xl font-semibold pb-8">Organisation Details</h2>
+      <h2 className="text-3xl font-semibold pb-3">Organisation Details</h2>
+      <p className="text-gray-700 text-m pb-6">Provide the details of your organisation.</p>
 
       <form onSubmit={handleNext} className="space-y-5">
 
-          {/* Name */}
+        {/* Name */}
         <div>
-          <label htmlFor="organisationName" className="text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="name" className="text-sm font-medium text-gray-700 mb-1">
             Organisation Name <span className="text-red-600">*</span>
           </label>
           <input
             type="text"
-            name="organisationName" 
-            id="organisationName"
-            placeholder="Organisation Name" 
+            name="name"
+            id="name"
+            placeholder="Organisation Name"
             autoComplete="given-name"
-            value = {values.organisationName}
-            onChange={handleChange}  
+            value={values.name}
+            onChange={handleChange}
             className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
           />
-          {errors.organisationName && (
+          {errors.name && (
             <p className="text-red-500 text-sm">
-              {errors.organisationName}
+              {errors.name}
             </p>
           )}
         </div>
 
         {/* Email */}
         <div>
-          <label htmlFor="organisationEmail" className="text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="email" className="text-sm font-medium text-gray-700 mb-1">
             Email Address <span className="text-red-600">*</span>
           </label>
-          <input 
-            type="email" 
-            name="organisationEmail" 
-            id="organisationEmail"
+          <input
+            type="email"
+            name="email"
+            id="email"
             placeholder="Organisation Email Address"
-            autoComplete="email" 
-            value={values.organisationEmail}
-            onChange={handleChange} 
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" 
+            autoComplete="email"
+            value={values.email}
+            onChange={handleChange}
+            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
           />
-          {errors.organisationEmail && (
+          {errors.email && (
             <p className="text-red-500 text-sm">
-              {errors.organisationEmail}
+              {errors.email}
             </p>
           )}
 
         </div>
-  
+
         {/* Mobile Number */}
         <div>
-          <label htmlFor="mobile" className="text-sm font-medium text-gray-700 mb-1">
-             Mobile Number <span className="text-red-600">*</span>
+          <label htmlFor="phone" className="text-sm font-medium text-gray-700 mb-1">
+            Mobile Number <span className="text-red-600">*</span>
           </label>
 
           <div className="flex">
-            <select 
-              name="organisationCountryCode"
-              value={values.organisationCountryCode}
+            <select
+              name="countryCode"
+              value={values.countryCode}
               onChange={handleChange}
               className="px-1 py-2 border border-gray-300 rounded-l-lg bg-gray-50 focus:ring-2 focus:outline-none focus:ring-blue-500 outline-none cursor-pointer">
               <option value="+91">IN +91 (India)</option>
@@ -128,58 +151,71 @@ const OrganisationDetails = ({ nextStep, prevStep, updateData }) => {
               <option value="+971">AE +971 (UAE)</option>
             </select>
 
-            <input 
+            <input
               type="tel"
-              name="organisationMobile" 
-              id="organisationMobile"
+              name="phone"
+              id="phone"
               placeholder="Organisation Mobile Number"
-              autoComplete="tel" 
-              value={values.organisationMobile}
-              onChange={handleChange} 
-              className="w-full px-4 py-2 border-t border-b border-r rounded-r-lg border-gray-300 focus:ring-2 focus:outline-none focus:ring-blue-500" 
+              autoComplete="tel"
+              value={values.phone}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border-t border-b border-r rounded-r-lg border-gray-300 focus:ring-2 focus:outline-none focus:ring-blue-500"
             />
           </div>
-          {(errors.organisationCountryCode || errors.organisationMobile) && (
+          {(errors.countryCode || errors.phone) && (
             <p className="text-red-500 text-sm">
-              {errors.organisationCountryCode || errors.organisationMobile}
+              {errors.countryCode || errors.phone}
             </p>
           )}
         </div>
 
         {/* Website URL */}
         <div>
-          <label htmlFor="organisationWebsite" className="text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="website" className="text-sm font-medium text-gray-700 mb-1">
             Website URL
           </label>
           <div className="relative">
-            <input 
-            type="text" 
-            name="organisationWebsite" 
-            id="organisationWebsite"
-            placeholder="www.yourorganisation.com" 
-            value={values.organisationWebsite}
-            onChange={handleChange} 
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:outline-none border-gray-300 focus:ring-blue-500" 
+            <input
+              type="text"
+              name="website"
+              id="website"
+              placeholder="www.yourorganisation.com"
+              value={values.website}
+              onChange={handleChange}
+              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:outline-none border-gray-300 focus:ring-blue-500"
             />
           </div>
         </div>
 
         {/* Button */}
-        <div className="w-full flex items-center justify-between pt-6 ">
+        <div className="w-full flex items-center justify-between pt-6">
           <button
             type="button"
             onClick={prevStep}
-            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+            disabled={isLoading}
+            className="px-5 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition disabled:opacity-50"
+          >
             Back
           </button>
 
           <button
             type="submit"
-            onClick={handleNext}
-            className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-            Next
+            disabled={isLoading}
+            className={`px-5 py-2 rounded-lg transition ${isLoading
+                ? 'bg-blue-400 cursor-not-allowed'
+                : 'bg-blue-600 hover:bg-blue-700'
+              } text-white`}
+          >
+            {isLoading ? 'Creating Account...' : 'Next'}
           </button>
         </div>
+
+        {/* API Error Message */}
+        {apiError && (
+          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-600 text-sm text-center">{apiError}</p>
+          </div>
+        )}
       </form>
     </div>
   );
